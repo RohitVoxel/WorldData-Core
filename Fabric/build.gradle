@@ -3,30 +3,25 @@ plugins {
     id 'maven-publish'
 }
 
-version = project.mod_version
-group = project.maven_group
+base {
+    archivesName = "${mod_id}-fabric"
+}
 
-sourceSets {
-    server {
-        java {
-            srcDirs = ['src/server/java']
-        }
-        resources {
-            srcDirs = ['src/server/resources']
-        }
-        compileClasspath += main.output + main.compileClasspath
-        runtimeClasspath += main.output + main.runtimeClasspath
+configurations {
+    commonJava {
+        canBeResolved = true
+        canBeConsumed = false
+    }
+    commonResources {
+        canBeResolved = true
+        canBeConsumed = false
     }
 }
 
 loom {
-    splitEnvironmentSourceSets()
-
     mods {
-        "worlddata_core" {
+        "${project.mod_id}" {
             sourceSet sourceSets.main
-            sourceSet sourceSets.client
-            sourceSet sourceSets.server
         }
     }
 }
@@ -54,7 +49,6 @@ dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     mappings loom.officialMojangMappings()
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 
     modLocalRuntime "maven.modrinth:sodium:mc1.21.1-0.6.13-fabric"
@@ -62,15 +56,29 @@ dependencies {
     modLocalRuntime "dev.isxander:yet-another-config-lib:3.5.0+1.21-fabric"
     modLocalRuntime "com.terraformersmc:modmenu:11.0.2"
 
+    commonJava project(path: ':common', configuration: 'commonJava')
+    commonResources project(path: ':common', configuration: 'commonResources')
+
     testImplementation "org.junit.jupiter:junit-jupiter:5.10.2"
     testRuntimeOnly "org.junit.platform:junit-platform-launcher"
 }
 
-test {
-    useJUnitPlatform()
+sourceSets {
+    test {
+        java {
+            srcDir project(':common').file('src/test/java')
+        }
+    }
+}
+
+tasks.named('compileJava', JavaCompile) {
+    dependsOn(configurations.commonJava)
+    source(configurations.commonJava)
 }
 
 processResources {
+    dependsOn(configurations.commonResources)
+    from(configurations.commonResources)
     inputs.property "version", project.version
 
     filesMatching("fabric.mod.json") {
@@ -81,7 +89,12 @@ processResources {
     }
 }
 
+test {
+    useJUnitPlatform()
+}
+
 tasks.withType(JavaCompile).configureEach {
+    it.options.encoding = 'UTF-8'
     it.options.release = 21
 }
 
@@ -91,14 +104,15 @@ java {
     targetCompatibility = JavaVersion.VERSION_21
 }
 
+tasks.named('sourcesJar') {
+    dependsOn(configurations.commonJava, configurations.commonResources)
+    from(configurations.commonJava)
+    from(configurations.commonResources)
+}
+
 jar {
-    def projectName = project.name
-    inputs.property "projectName", projectName
-
-    from(sourceSets.server.output)
-
-    from("LICENSE") {
-        rename { "${it}_${projectName}" }
+    from(rootProject.file("LICENSE")) {
+        rename { "${it}_${project.mod_id}" }
     }
 }
 

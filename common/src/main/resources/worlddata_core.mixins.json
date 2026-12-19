@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "package": "net.wdc.core.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "minVersion": "0.8",
+  "mixins": [
+    "ChunkAccessBiomeMixin",
+    "LevelChunkMixin",
+    "LevelChunkSectionMixin",
+    "SimpleBitStorageMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

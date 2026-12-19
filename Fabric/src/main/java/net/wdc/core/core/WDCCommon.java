@@ -1,8 +1,9 @@
 package net.wdc.core.core;
 
-import net.wdc.core.debug.WDCDebugCommands;
 import net.wdc.core.debug.monitor.LoaderMods;
+import net.wdc.core.world.ingestion.MinecraftTagResolver;
 import net.wdc.core.world.ingestion.StateMetaRefresh;
+import net.wdc.core.world.live.TagResolver;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.CommonLifecycleEvents;
 import org.slf4j.Logger;
@@ -15,8 +16,9 @@ public final class WDCCommon implements ModInitializer {
     @Override
     public void onInitialize() {
         LoaderMods.install();
-        WDCDebugCommands.register();
-        CommonLifecycleEvents.TAGS_LOADED.register((registries, client) -> StateMetaRefresh.refresh());
+        FabricCommands.register();
+        TagResolver.Holder.install(new MinecraftTagResolver());
+        CommonLifecycleEvents.TAGS_LOADED.register((registries, client) -> StateMetaRefresh.refresh(client));
         LOGGER.info("WorldData Core common initializer loaded.");
     }
 }

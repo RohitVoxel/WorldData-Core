@@ -1,14 +1,11 @@
 plugins {
     id 'java-library'
     id 'maven-publish'
-    id 'net.neoforged.moddev' version '2.0.148'
+    id 'net.neoforged.moddev' version "${moddevgradle_version}"
 }
 
-version = project.mod_version
-group = project.maven_group
-
 base {
-    archivesName = project.mod_id
+    archivesName = "${mod_id}-neoforge"
 }
 
 java {
@@ -43,12 +40,41 @@ neoForge {
 }
 
 configurations {
+    commonJava {
+        canBeResolved = true
+        canBeConsumed = false
+    }
+    commonResources {
+        canBeResolved = true
+        canBeConsumed = false
+    }
     runtimeClasspath.extendsFrom localRuntime
 }
 
 dependencies {
+    commonJava project(path: ':common', configuration: 'commonJava')
+    commonResources project(path: ':common', configuration: 'commonResources')
+
     testImplementation "org.junit.jupiter:junit-jupiter:5.10.2"
     testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
+
+sourceSets {
+    test {
+        java {
+            srcDir project(':common').file('src/test/java')
+        }
+    }
+}
+
+tasks.named('compileJava', JavaCompile) {
+    dependsOn(configurations.commonJava)
+    source(configurations.commonJava)
+}
+
+tasks.named('processResources') {
+    dependsOn(configurations.commonResources)
+    from(configurations.commonResources)
 }
 
 test {
@@ -69,6 +95,7 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
     inputs.properties replaceProperties
     expand replaceProperties
     from "src/main/templates"
+    rename { String name -> name.endsWith(".template") ? name.substring(0, name.length() - ".template".length()) : name }
     into "build/generated/sources/modMetadata"
 }
 
@@ -80,8 +107,14 @@ tasks.withType(JavaCompile).configureEach {
     options.release = 21
 }
 
+tasks.named('sourcesJar') {
+    dependsOn(configurations.commonJava, configurations.commonResources)
+    from(configurations.commonJava)
+    from(configurations.commonResources)
+}
+
 jar {
-    from("LICENSE") {
+    from(rootProject.file("LICENSE")) {
         rename { "${it}_${project.mod_id}" }
     }
 }

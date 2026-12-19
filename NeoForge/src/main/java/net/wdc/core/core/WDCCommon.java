@@ -1,8 +1,9 @@
 package net.wdc.core.core;
 
-import net.wdc.core.debug.WDCDebugCommands;
 import net.wdc.core.debug.monitor.LoaderMods;
+import net.wdc.core.world.ingestion.MinecraftTagResolver;
 import net.wdc.core.world.ingestion.StateMetaRefresh;
+import net.wdc.core.world.live.TagResolver;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.TagsUpdatedEvent;
@@ -18,9 +19,11 @@ public final class WDCCommon {
 
     public WDCCommon() {
         LoaderMods.install();
-        WDCDebugCommands.register();
+        NeoForgeCommands.register();
         WDCServerHooks.register();
-        NeoForge.EVENT_BUS.addListener(TagsUpdatedEvent.class, event -> StateMetaRefresh.refresh());
+        TagResolver.Holder.install(new MinecraftTagResolver());
+        NeoForge.EVENT_BUS.addListener(TagsUpdatedEvent.class,
+                event -> StateMetaRefresh.refresh(event.getUpdateCause() == TagsUpdatedEvent.UpdateCause.CLIENT_PACKET_RECEIVED));
         LOGGER.info("WorldData Core common initializer loaded.");
     }
 }

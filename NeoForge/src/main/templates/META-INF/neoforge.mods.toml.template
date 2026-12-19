@@ -1,0 +1,36 @@
+modLoader="javafml"
+loaderVersion="${loader_version_range}"
+license="${mod_license}"
+
+[[mixins]]
+config="worlddata_core.mixins.json"
+
+[[mixins]]
+config="worlddata_core.token.mixins.json"
+
+[[mixins]]
+config="worlddata_core.client.mixins.json"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+logoFile="assets/worlddata_core/icon.png"
+authors="Rohit_1597"
+description='''
+A live world reader and query API for other mods. It reads what Minecraft already holds in loaded chunks, blocks, fluids, biomes and light, with no copy, no cache and no files on disk, and offers fast block matchers, palette-first scans and per-chunk version counters.
+'''
+
+[[dependencies.${mod_id}]]
+    modId="neoforge"
+    type="required"
+    versionRange="${neo_version_range}"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    type="required"
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="BOTH"
