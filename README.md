@@ -83,3 +83,9 @@ Open an issue on this repository's issue tracker. Include your Minecraft, loader
 ### 📜 License
 
 The public API (`net.wdc.core.api.*`) is MIT, see `LICENSE-API`. Everything else is LGPL-3.0-or-later, see `LICENSE` and `COPYING`.
+
+### 🔗 Links
+
+Test Mod:https://github.com/RohitVoxel/WorldData-Core-Test-Mod
+
+Facade Mod:https://github.com/RohitVoxel/WorldData-Core-Facade (Not updated for V2)
